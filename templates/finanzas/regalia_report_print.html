@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Regalías - VoidSound</title>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #fff;
+            color: #000;
+            padding: 30px;
+            margin: 0;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        p.subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        .btn-print-trigger {
+            background: #00d2ff;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .summary-box {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        @media print {
+            .btn-print-trigger {
+                display: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="btn-print-trigger" onclick="window.print()">Imprimir / Guardar como PDF</button>
+    
+    <h1>VoidSound - Reporte de Regalías y Liquidaciones</h1>
+    <p class="subtitle">Generado el: {% now "Y-m-d H:i" %}</p>
+    
+    <div class="summary-box">
+        <strong>Total a Dispersar a Artistas:</strong> ${{ total_monto|floatformat:2 }}
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Artista ID</th>
+                <th>Artista</th>
+                <th>Período</th>
+                <th>Total Reproducciones</th>
+                <th>Monto a Pagar ($0.02 / repro)</th>
+                <th>Estado</th>
+                <th>Fecha de Procesamiento</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reg in regalias %}
+            <tr>
+                <td>#{{ reg.artista_id }}</td>
+                <td><strong>{{ reg.artista_nombre }}</strong></td>
+                <td>{{ reg.periodo }}</td>
+                <td>{{ reg.total_reproducciones }}</td>
+                <td>${{ reg.monto_pagar }}</td>
+                <td><span style="text-transform: capitalize;">{{ reg.estado }}</span></td>
+                <td>{{ reg.fecha_procesado|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center;">No hay registros de regalías procesadas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                window.print();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

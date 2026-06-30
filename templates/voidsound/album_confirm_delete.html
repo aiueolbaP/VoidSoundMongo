@@ -1,0 +1,20 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - Eliminar Álbum{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1 style="color: #f15a5a;">⚠️ Confirmar Eliminación</h1>
+</div>
+
+<div class="card-spotify" style="border-left: 4px solid #f15a5a;">
+    <p style="font-size: 1.1rem; margin-bottom: 25px;">
+        ¿Estás seguro de que deseas eliminar permanentemente el álbum <strong>"{{ object.tituloAlbum }}"</strong>? Esta acción no se puede deshacer de forma directa.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn-spotify-primary" style="background-color: #f15a5a; color: #fff;">Eliminar de forma permanente</button>
+        <a href="{% url 'album_list' %}" class="btn-spotify-secondary">Cancelar y volver</a>
+    </form>
+</div>
+{% endblock content %}

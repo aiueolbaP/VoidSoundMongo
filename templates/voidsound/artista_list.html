@@ -1,0 +1,45 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - Catálogo de Artistas{% endblock title %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+    <h1>Artistas</h1>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="{% url 'artista_report_csv' %}" class="btn-spotify-secondary" style="background: #252525; color: #fff; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #444; transition: background-color 0.2s;">📥 Reporte CSV</a>
+        <a href="{% url 'artista_report_print' %}" target="_blank" class="btn-spotify-secondary" style="background: #252525; color: #fff; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #444; transition: background-color 0.2s;">📄 Reporte PDF</a>
+        <a href="{% url 'artista_create' %}" class="btn-spotify-primary" style="background: #1db954; color: #fff; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: bold; transition: background-color 0.2s;">Agregar Artista</a>
+    </div>
+</div>
+
+<table class="table-spotify">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre del Artista</th>
+            <th>País de Origen</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for artista in artistas %}
+        <tr>
+            <td>#{{ artista.artista_id }}</td>
+            <td><strong>{{ artista.nombre }}</strong></td>
+            <td style="color: var(--text-gray);">{{ artista.pais }}</td>
+            <td class="action-links">
+                <a href="{% url 'artista_detail' artista.pk %}" class="view">Ver</a>
+                <a href="{% url 'artista_update' artista.pk %}" class="edit">Editar</a>
+                <a href="{% url 'artista_delete' artista.pk %}" class="delete">Eliminar</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" style="text-align: center; color: var(--text-gray); padding: 40px 0;">
+                No hay ningún artista guardado en este momento.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock content %}

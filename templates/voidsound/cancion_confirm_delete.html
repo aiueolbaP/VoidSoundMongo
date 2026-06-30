@@ -1,0 +1,20 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - Eliminar Canción{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1 style="color: #f15a5a;">⚠️ Confirmar Eliminación</h1>
+</div>
+
+<div class="card-spotify" style="border-left: 4px solid #f15a5a;">
+    <p style="font-size: 1.1rem; margin-bottom: 25px;">
+        ¿Estás seguro de que deseas eliminar permanentemente la canción <strong>"{{ object.tituloCancion }}"</strong> de la biblioteca de medios?
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn-spotify-primary" style="background-color: #f15a5a; color: #fff;">Eliminar pista</button>
+        <a href="{% url 'cancion_list' %}" class="btn-spotify-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock content %}

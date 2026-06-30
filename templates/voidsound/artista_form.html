@@ -1,0 +1,76 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - Guardar Artista{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if filter_update %}Editar Perfil de{% else %}Registrar Nuevo{% endif %} Artista</h1>
+</div>
+
+<div class="card-spotify">
+    <form method="post" style="display: flex; flex-direction: column; gap: 20px;">
+        {% csrf_token %}
+        
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            {{ form.as_p }}
+        </div>
+
+        <!-- Álbumes -->
+        <div>
+            <label style="color: var(--text-gray); font-size: 0.85rem;">Álbumes</label>
+            <div id="album-container" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="album-nombre-input" class="form-control" placeholder="Nombre del álbum" style="flex:1;">
+                <input type="date" id="album-fecha-input" class="form-control" style="width:180px;">
+                <button type="button" onclick="addAlbum()" class="btn-spotify-primary" style="white-space:nowrap;">+ Añadir</button>
+            </div>
+            <input type="hidden" id="albumes_json" name="albumes_json" value="{{ albumes_json|default:'[]' }}">
+        </div>
+
+        <div style="margin-top: 10px; display: flex; gap: 15px;">
+            <button type="submit" class="btn-spotify-primary">Guardar Cambios</button>
+            <a href="{% url 'artista_list' %}" class="btn-spotify-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    let albumes = [];
+    try {
+        albumes = JSON.parse(document.getElementById('albumes_json').value || '[]');
+        renderAlbumes();
+    } catch(e) { albumes = []; }
+
+    function renderAlbumes() {
+        const container = document.getElementById('album-container');
+        const hidden = document.getElementById('albumes_json');
+        container.innerHTML = '';
+        albumes.forEach((a, i) => {
+            const div = document.createElement('div');
+            div.style = 'display:flex; align-items:center; gap:10px; background:#2a2a2a; padding:8px 12px; border-radius:4px;';
+            div.innerHTML = `
+                <span style="flex:1; color:#fff;">${a.nombre}</span>
+                <span style="color:var(--text-gray); font-size:0.85rem;">${a.fecha_lanzamiento || ''}</span>
+                <button type="button" onclick="removeAlbum(${i})" style="background:none; border:none; color:#f15a5a; cursor:pointer; font-size:1.2rem;">×</button>
+            `;
+            container.appendChild(div);
+        });
+        hidden.value = JSON.stringify(albumes);
+    }
+
+    function addAlbum() {
+        const nombre = document.getElementById('album-nombre-input').value.trim();
+        const fecha = document.getElementById('album-fecha-input').value;
+        if (!nombre) return;
+        albumes.push({ album_id: 0, nombre: nombre, fecha_lanzamiento: fecha || null });
+        document.getElementById('album-nombre-input').value = '';
+        document.getElementById('album-fecha-input').value = '';
+        renderAlbumes();
+    }
+
+    function removeAlbum(i) {
+        albumes.splice(i, 1);
+        renderAlbumes();
+    }
+</script>
+{% endblock content %}

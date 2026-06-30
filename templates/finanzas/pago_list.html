@@ -1,0 +1,64 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound Finanzas - Historial de Pagos{% endblock title %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+    <h1>Historial de Pagos</h1>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="{% url 'pago_report_csv' %}" class="btn-spotify-secondary" style="background: #252525; color: #fff; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #444; transition: background-color 0.2s;">📥 Reporte CSV</a>
+        <a href="{% url 'pago_report_print' %}" target="_blank" class="btn-spotify-secondary" style="background: #252525; color: #fff; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #444; transition: background-color 0.2s;">📄 Reporte PDF</a>
+    </div>
+</div>
+
+<table class="table-spotify">
+    <thead>
+        <tr>
+            <th>ID Pago</th>
+            <th>Usuario</th>
+            <th>Plan Suscripción</th>
+            <th>Monto</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for pago in pagos %}
+        <tr>
+            <td>#{{ pago.pago_id }}</td>
+            <td style="font-weight: 500;">{{ pago.usuario_nombre }}</td>
+            <td>
+                <span style="font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; background-color: rgba(255,255,255,0.1); color: var(--text-white);">
+                    {{ pago.tipo_suscripcion|upper }}
+                </span>
+            </td>
+            <td style="color: var(--spotify-celeste); font-weight: 700;">${{ pago.monto }}</td>
+            <td style="color: var(--text-gray);">{{ pago.fecha|date:"Y-m-d H:i" }}</td>
+            <td>
+                {% if pago.estado == 'cancelado' %}
+                    <span style="font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; background-color: rgba(40, 167, 69, 0.2); color: #28a745;">
+                        {{ pago.estado|capfirst }}
+                    </span>
+                {% else %}
+                    <span style="font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; background-color: rgba(255, 193, 7, 0.2); color: #ffc107;">
+                        {{ pago.estado|capfirst }}
+                    </span>
+                {% endif %}
+            </td>
+            <td class="action-links">
+                <a href="{% url 'pago_detail' pago.pago_id %}" class="view">Detalle</a>
+                <a href="{% url 'pago_update' pago.pago_id %}" class="edit">Editar</a>
+                <a href="{% url 'pago_delete' pago.pago_id %}" class="delete">Eliminar</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-gray); padding: 40px 0;">
+                No se registran transacciones de pago en el sistema financiero.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock content %}

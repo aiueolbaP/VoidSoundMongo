@@ -1,0 +1,20 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - {{ album.tituloAlbum }}{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Detalles del Álbum</h1>
+    <a href="{% url 'album_list' %}" class="btn-spotify-secondary">Volver al catálogo</a>
+</div>
+
+<div class="card-spotify" style="display: flex; flex-direction: column; gap: 15px;">
+    <h2 style="color: var(--spotify-celeste); font-size: 1.8rem;">{{ album.tituloAlbum }}</h2>
+    <p style="font-size: 1.1rem;"><strong>Año de Lanzamiento:</strong> <span style="color: var(--text-gray);">{{ album.anioLanzamiento }}</span></p>
+    <p style="font-size: 1.1rem;"><strong>Artista Principal:</strong> <span style="color: var(--text-gray);">{{ album.artista.nombre }}</span></p>
+    
+    <div style="margin-top: 15px; display: flex; gap: 15px;">
+        <a href="{% url 'album_update' album.pk %}" class="btn-spotify-primary" style="background-color: #ffc107; color: #000;">Editar Datos</a>
+    </div>
+</div>
+{% endblock content %}

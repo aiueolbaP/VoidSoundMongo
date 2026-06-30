@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Artistas - VoidSound</title>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #fff;
+            color: #000;
+            padding: 30px;
+            margin: 0;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        p.subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        .btn-print-trigger {
+            background: #00d2ff;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        @media print {
+            .btn-print-trigger {
+                display: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="btn-print-trigger" onclick="window.print()">Imprimir / Guardar como PDF</button>
+    
+    <h1>VoidSound - Reporte de Artistas y Reproducciones</h1>
+    <p class="subtitle">Generado el: {% now "Y-m-d H:i" %}</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Artista</th>
+                <th>País</th>
+                <th>Total Álbumes</th>
+                <th>Total Reproducciones Acumuladas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for artista in artistas %}
+            <tr>
+                <td>#{{ artista.artista_id }}</td>
+                <td><strong>{{ artista.nombre }}</strong></td>
+                <td>{{ artista.pais }}</td>
+                <td>{{ artista.total_albumes }}</td>
+                <td>{{ artista.total_reproducciones }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center;">No hay artistas registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        // Lanzar diálogo de impresión automáticamente tras cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                window.print();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

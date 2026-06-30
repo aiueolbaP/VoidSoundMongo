@@ -1,0 +1,266 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - Mi Perfil{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Perfil de Usuario</h1>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="{% url 'edit_profile' %}" class="btn-spotify-primary" style="background-color: #ffc107; color: #000; text-decoration: none; padding: 10px 20px; border-radius: 30px; font-weight: bold; font-size: 0.9rem;">Editar Perfil</a>
+        <a href="{% url 'lista_playlists' %}" class="btn-spotify-secondary" style="color: #fff; text-decoration: none; background: #252525; padding: 10px 20px; border-radius: 30px; font-weight: bold; font-size: 0.9rem;">Ir a Playlists</a>
+    </div>
+</div>
+{% if messages %}
+    <div style="margin-bottom: 20px;">
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}"
+                 style="padding: 12px; border-radius: 4px; background-color: #2a2a2a; color: #fff; margin-bottom: 10px; border-left: 4px solid #1db954;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+<div class="card-spotify" style="margin-bottom: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; background-color: #181818; padding: 24px; border-radius: 8px;">
+    <div>
+        <span style="font-size: 0.8rem; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px;">Nombre de Usuario</span>
+        <h3 style="margin-top: 5px; font-size: 1.3rem; font-weight: 700; color: #fff;">{{ usuario.nombre }}</h3>
+    </div>
+    <div>
+        <span style="font-size: 0.8rem; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px;">Correo Electrónico</span>
+        <h3 style="margin-top: 5px; font-size: 1.3rem; font-weight: 700; color: var(--text-gray);">{{ usuario.email }}</h3>
+    </div>
+    <div>
+        <span style="font-size: 0.8rem; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px;">Tipo de Suscripción</span>
+        <h3 style="margin-top: 5px; font-size: 1.3rem; font-weight: 700; color: var(--spotify-celeste);">{{ usuario.tipo_usuario|capfirst }}</h3>
+    </div>
+</div>
+
+<div class="page-header" style="margin-bottom: 20px;">
+    <h2 style="font-size: 1.5rem; font-weight: 700; color: #fff;">Mis Colecciones Personales</h2>
+</div>
+
+<div class="playlist-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px; margin-bottom: 50px;">
+    {% for playlist in playlists %}
+        <div class="playlist-card" style="background-color: #181818; padding: 16px; border-radius: 8px; border-left: 3px solid var(--spotify-celeste);">
+            <h4 style="color: #fff; margin-bottom: 5px;">{{ playlist.nombre }}</h4>
+            <p style="color: var(--text-gray); font-size: 0.85rem; margin: 0;">Playlist Privada</p>
+        </div>
+    {% empty %}
+        <div style="grid-column: 1 / -1; background-color: #121212; padding: 30px; text-align: center; border-radius: 8px; color: var(--text-gray);">
+            Aún no has creado ninguna playlist. ¡Crea una en la pestaña de Playlists!
+        </div>
+    {% endfor %}
+</div>
+
+<hr style="border: 0; border-top: 1px solid #282828; margin-bottom: 40px;">
+
+<!-- SECCIÓN: Notificaciones -->
+<div id="notificaciones" style="margin-bottom: 40px;">
+    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: #fff; margin: 0;">🔔 Mis Notificaciones</h2>
+        {% if notificaciones_no_leidas > 0 %}
+            <span style="background: #00d2ff; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;">
+                {{ notificaciones_no_leidas }} nueva{{ notificaciones_no_leidas|pluralize:"s" }}
+            </span>
+        {% endif %}
+    </div>
+
+    {% if notificaciones %}
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for notif in notificaciones %}
+                <div style="background-color: {% if not notif.leido %}#1a2a2a{% else %}#181818{% endif %}; padding: 16px 20px; border-radius: 8px; border-left: 4px solid {% if not notif.leido %}#00d2ff{% else %}#333{% endif %}; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;">
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                            {% if not notif.leido %}
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #00d2ff; display: inline-block; flex-shrink: 0;"></span>
+                            {% endif %}
+                            <strong style="color: #fff; font-size: 0.95rem;">{{ notif.titulo }}</strong>
+                        </div>
+                        <p style="color: #b3b3b3; font-size: 0.88rem; margin: 0 0 6px 0;">{{ notif.mensaje }}</p>
+                        <span style="color: #555; font-size: 0.78rem;">{{ notif.fecha|date:"Y-m-d H:i" }}</span>
+                    </div>
+                    {% if not notif.leido %}
+                        <form method="POST" action="{% url 'profile' %}" style="flex-shrink: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="marcar_leida">
+                            <input type="hidden" name="notif_id" value="{{ notif.id_str }}">
+                            <button type="submit" title="Marcar como leída" style="background: none; border: 1px solid #444; color: #b3b3b3; padding: 5px 12px; border-radius: 20px; cursor: pointer; font-size: 0.78rem; transition: all 0.2s; white-space: nowrap;">
+                                ✓ Leída
+                            </button>
+                        </form>
+                    {% else %}
+                        <span style="color: #444; font-size: 0.78rem; flex-shrink: 0;">Leída</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background-color: #121212; padding: 30px; border-radius: 8px; text-align: center; color: var(--text-gray);">
+            No tienes notificaciones por el momento.
+        </div>
+    {% endif %}
+</div>
+
+<!-- SECCIÓN: Artistas seguidos -->
+{% if artistas_seguidos %}
+<div style="margin-bottom: 40px;">
+    <h2 style="font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 20px;"> Artistas que sigues</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        {% for artista in artistas_seguidos %}
+            <a href="{% url 'artista_public' artista.artista_id %}"
+               style="background-color: #181818; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 20px; font-size: 0.88rem; border: 1px solid #333; transition: border-color 0.2s;"
+               onmouseover="this.style.borderColor='#00d2ff'" onmouseout="this.style.borderColor='#333'">
+                {{ artista.nombre }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<hr style="border: 0; border-top: 1px solid #282828; margin-bottom: 40px;">
+
+<div id="planes-suscripcion" style="margin-bottom: 40px;">
+    <div class="page-header" style="margin-bottom: 24px;">
+        <h2 style="font-size: 1.7rem; font-weight: 700; color: #fff;">Planes de Suscripción</h2>
+        <p style="color: var(--text-gray); font-size: 0.95rem; margin-top: 5px;">Cambia tu suscripción o vuelve al plan gratuito cuando quieras.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;">
+
+        <!-- Plan Free -->
+        <div class="plan-card" style="background-color: #181818; padding: 24px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #b3b3b3;">
+            <div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Plan Free</h3>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 15px;">$0.00 <span style="font-size: 0.8rem; color: var(--text-gray); font-weight: normal;">/ mes</span></p>
+                <ul style="color: #b3b3b3; font-size: 0.85rem; padding-left: 20px; margin-bottom: 20px; line-height: 1.5;">
+                    <li>Acceso al catálogo de la comunidad</li>
+                    <li>Anuncios entre canciones</li>
+                    <li>Streaming en calidad estándar</li>
+                </ul>
+            </div>
+            {% if usuario.tipo_usuario == 'free' %}
+                <button disabled style="background-color: #282828; color: #727272; border: none; padding: 10px; border-radius: 20px; font-weight: 700; width: 100%; cursor: not-allowed;">Plan Actual</button>
+            {% else %}
+                <form action="{% url 'profile' %}" method="post" style="margin: 0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="plan" value="free">
+                    <button type="submit" class="btn-plan-action" style="background-color: transparent; color: #fff; border: 1px solid #b3b3b3; padding: 10px; border-radius: 20px; font-weight: 700; width: 100%; cursor: pointer; transition: all 0.2s;">Volver a Free</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <!-- Plan Individual -->
+        <div class="plan-card" style="background-color: #181818; padding: 24px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #1db954;">
+            <div>
+                <span style="background-color: #1db954; color: #fff; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 4px; text-transform: uppercase;">Popular</span>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin: 8px 0;">Premium Individual</h3>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 15px;">$5.99 <span style="font-size: 0.8rem; color: var(--text-gray); font-weight: normal;">/ mes</span></p>
+                <ul style="color: #b3b3b3; font-size: 0.85rem; padding-left: 20px; margin-bottom: 20px; line-height: 1.5;">
+                    <li>Música sin anuncios</li>
+                    <li>Audio en Alta Fidelidad (Hi-Fi)</li>
+                    <li>1 cuenta de acceso individual</li>
+                </ul>
+            </div>
+            {% if usuario.tipo_usuario == 'individual' %}
+                <button disabled style="background-color: #282828; color: #727272; border: none; padding: 10px; border-radius: 20px; font-weight: 700; width: 100%; cursor: not-allowed;">Plan Actual</button>
+            {% else %}
+                <form action="{% url 'profile' %}" method="post" style="margin: 0;"
+                      onsubmit="return confirmarCambio(event, 'Premium Individual', '$5.99')">
+                    {% csrf_token %}
+                    <input type="hidden" name="plan" value="individual">
+                    <button type="submit" class="btn-plan-action-active" style="background-color: #00d2ff; color: #fff; border: none; padding: 10px; border-radius: 20px; font-weight: 700; width: 100%; cursor: pointer; transition: transform 0.2s;">Cambiar Plan</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <!-- Plan Dúo -->
+        <div class="plan-card" style="background-color: #181818; padding: 24px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #3f51b5;">
+            <div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Premium Dúo</h3>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 15px;">$7.99 <span style="font-size: 0.8rem; color: var(--text-gray); font-weight: normal;">/ mes</span></p>
+                <ul style="color: #b3b3b3; font-size: 0.85rem; padding-left: 20px; margin-bottom: 20px; line-height: 1.5;">
+                    <li>Música sin anuncios ni interrupciones</li>
+                    <li>Calidad de sonido Premium</li>
+                    <li>2 cuentas independientes para parejas o amigos</li>
+                </ul>
+            </div>
+            {% if usuario.tipo_usuario == 'duo' %}
+                <button disabled style="background-color: #282828; color: #727272; border: none; padding: 10px; border-radius: 20px; font-weight: 700; width: 100%; cursor: not-allowed;">Plan Actual</button>
+            {% else %}
+                <form action="{% url 'profile' %}" method="post" style="margin: 0;"
+                      onsubmit="return confirmarCambio(event, 'Premium Dúo', '$7.99')">
+                    {% csrf_token %}
+                    <input type="hidden" name="plan" value="duo">
+                    <button type="submit" class="btn-plan-action-active" style="background-color: #00d2ff; color: #fff; border: none; padding: 10px; border-radius: 20px; font-weight: 700; width: 100%; cursor: pointer; transition: transform 0.2s;">Cambiar Plan</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <!-- Plan Familiar -->
+        <div class="plan-card" style="background-color: #181818; padding: 24px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #ff5722;">
+            <div>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Premium Familiar</h3>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 15px;">$9.99 <span style="font-size: 0.8rem; color: var(--text-gray); font-weight: normal;">/ mes</span></p>
+                <ul style="color: #b3b3b3; font-size: 0.85rem; padding-left: 20px; margin-bottom: 20px; line-height: 1.5;">
+                    <li>Música sin anuncios para toda la casa</li>
+                    <li>Hasta 6 cuentas independientes</li>
+                    <li>Bloqueo opcional de música explícita</li>
+                </ul>
+            </div>
+            {% if usuario.tipo_usuario == 'familiar' %}
+                <button disabled style="background-color: #282828; color: #727272; border: none; padding: 10px; border-radius: 20px; font-weight: 700; width: 100%; cursor: not-allowed;">Plan Actual</button>
+            {% else %}
+                <form action="{% url 'profile' %}" method="post" style="margin: 0;"
+                      onsubmit="return confirmarCambio(event, 'Premium Familiar', '$9.99')">
+                    {% csrf_token %}
+                    <input type="hidden" name="plan" value="familiar">
+                    <button type="submit" class="btn-plan-action-active" style="background-color: #00d2ff; color: #fff; border: none; padding: 10px; border-radius: 20px; font-weight: 700; width: 100%; cursor: pointer; transition: transform 0.2s;">Cambiar Plan</button>
+                </form>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal de confirmación -->
+<div id="modal-confirmacion" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center;">
+    <div style="background:#181818; padding:32px; border-radius:12px; max-width:400px; width:90%; text-align:center; border: 1px solid #282828;">
+        <h3 style="color:#fff; margin-bottom:8px;" id="modal-titulo">Confirmar cambio de plan</h3>
+        <p style="color:#1db954; font-size:1.4rem; font-weight:700; margin-bottom:8px;" id="modal-precio"></p>
+        <p style="color:#b3b3b3; font-size:0.9rem; margin-bottom:24px;">Se generará un pago pendiente por este monto. ¿Deseas continuar?</p>
+        <div style="display:flex; gap:12px; justify-content:center;">
+            <button onclick="cancelarModal()" style="background:transparent; border:1px solid #b3b3b3; color:#fff; padding:10px 24px; border-radius:20px; cursor:pointer; font-weight:700;">Cancelar</button>
+            <button onclick="confirmarModal()" style="background:#00d2ff; border:none; color:#fff; padding:10px 24px; border-radius:20px; cursor:pointer; font-weight:700;">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let formPendiente = null;
+
+    function confirmarCambio(event, nombrePlan, precio) {
+        event.preventDefault();
+        formPendiente = event.target;
+        document.getElementById('modal-titulo').textContent = 'Cambiar a ' + nombrePlan;
+        document.getElementById('modal-precio').textContent = precio + ' / mes';
+        const modal = document.getElementById('modal-confirmacion');
+        modal.style.display = 'flex';
+        return false;
+    }
+
+    function confirmarModal() {
+        if (formPendiente) formPendiente.submit();
+    }
+
+    function cancelarModal() {
+        document.getElementById('modal-confirmacion').style.display = 'none';
+        formPendiente = null;
+    }
+</script>
+
+<style>
+    .plan-card:hover { background-color: #222222 !important; transition: background-color 0.3s; }
+    .btn-plan-action:hover { background-color: #fff !important; color: #000 !important; }
+    .btn-plan-action-active:hover { background-color: #0099cc !important; transform: scale(1.03); }
+</style>
+{% endblock content %}

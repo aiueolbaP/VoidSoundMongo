@@ -1,0 +1,28 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound Finanzas - Transacción #{{ object.id_pago }}{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Comprobante de Pago</h1>
+    <a href="{% url 'pago_list' %}" class="btn-spotify-secondary">Regresar al Historial</a>
+</div>
+
+<div class="card-spotify" style="max-width: 500px; display: flex; flex-direction: column; gap: 15px;">
+    <h2 style="color: var(--spotify-celeste); font-size: 1.6rem; margin-bottom: 5px;">Transacción #{{ object.pago_id }}</h2>
+    
+    <p style="font-size: 1.1rem;"><strong>Estado del Pago:</strong> 
+        <span style="color: {% if object.estado == 'cancelado' %}#28a745{% else %}#ffc107{% endif %}; font-weight: bold;">
+            {{ object.estado|upper }}
+        </span>
+    </p>
+    <p style="font-size: 1.1rem;"><strong>Monto Cancelado:</strong> <span style="color: var(--text-white); font-weight: 700;">${{ object.monto }}</span></p>
+    <p style="font-size: 1.1rem;"><strong>Fecha y Hora:</strong> <span style="color: var(--text-gray);">{{ object.fecha }}</span></p>
+    <p style="font-size: 1.1rem;"><strong>Suscripción Relacionada:</strong> <span style="color: var(--text-gray);">(Plan {{ tipo_suscripcion }})</span></p>
+    <p style="font-size: 1.1rem;"><strong>Cliente:</strong> <span style="color: var(--text-gray);">{{ usuario_nombre }}</span></p>
+
+    <div style="margin-top: 15px; display: flex; gap: 15px;">
+        <a href="{% url 'pago_update' object.pago_id %}" class="btn-spotify-primary" style="background-color: #ffc107; color: #000;">Modificar Estado</a>
+    </div>
+</div>
+{% endblock content %}

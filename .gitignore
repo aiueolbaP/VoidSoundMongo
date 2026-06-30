@@ -1,0 +1,20 @@
+# Cache de Python
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+user/migrations/
+voidsound/migrations
+finanzas/migrations
+
+# Entornos virtuales
+.venv/
+env/
+venv/
+# Configuraciones de editores de código (PyCharm / VS Code)
+.idea/
+.vscode/
+*.iml
+
+#config
+config.json

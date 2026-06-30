@@ -1,0 +1,74 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound Finanzas - Regalías{% endblock title %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+    <h1>Mantenimiento de Regalías</h1>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="{% url 'regalia_report_csv' %}" class="btn-spotify-secondary" style="background: #252525; color: #fff; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #444; transition: background-color 0.2s;">📥 Reporte CSV</a>
+        <a href="{% url 'regalia_report_print' %}" target="_blank" class="btn-spotify-secondary" style="background: #252525; color: #fff; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #444; transition: background-color 0.2s;">📄 Reporte PDF</a>
+    </div>
+</div>
+
+<!-- Formulario para Calcular Regalías -->
+<div style="background-color: #121212; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #282828;">
+    <h3 style="margin-top: 0; color: #fff; font-size: 1.1rem; margin-bottom: 15px;">Procesar/Recalcular Regalías</h3>
+    <form method="POST" action="{% url 'regalia_report_list' %}" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+        {% csrf_token %}
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="periodo" style="font-size: 0.85rem; color: var(--text-gray);">Período (Año y Mes):</label>
+            <input type="month" id="periodo" name="periodo" required value="2026-06"
+                   style="background-color: #282828; color: #fff; border: 1px solid #444; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem;">
+        </div>
+        <button type="submit" class="btn-spotify-primary" 
+                style="background: #1db954; color: #fff; padding: 10px 20px; border-radius: 20px; border: none; font-size: 0.9rem; font-weight: bold; cursor: pointer; transition: background-color 0.2s; align-self: flex-end;">
+            ⚙️ Calcular Regalías ($0.02 / repro)
+        </button>
+    </form>
+</div>
+
+<!-- Tabla de Regalías Registradas -->
+<table class="table-spotify">
+    <thead>
+        <tr>
+            <th>Artista ID</th>
+            <th>Artista</th>
+            <th>Período</th>
+            <th>Reproducciones</th>
+            <th>Monto Estimado</th>
+            <th>Estado</th>
+            <th>Fecha Procesado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reg in regalias %}
+        <tr>
+            <td>#{{ reg.artista_id }}</td>
+            <td style="font-weight: 500;">{{ reg.artista_nombre }}</td>
+            <td style="color: var(--text-gray);">{{ reg.periodo }}</td>
+            <td style="color: var(--text-white); font-weight: 500;">{{ reg.total_reproducciones }}</td>
+            <td style="color: var(--spotify-celeste); font-weight: 700;">${{ reg.monto_pagar }}</td>
+            <td>
+                {% if reg.estado == 'pagado' %}
+                    <span style="font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; background-color: rgba(40, 167, 69, 0.2); color: #28a745;">
+                        {{ reg.estado|capfirst }}
+                    </span>
+                {% else %}
+                    <span style="font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; background-color: rgba(255, 193, 7, 0.2); color: #ffc107;">
+                        {{ reg.estado|capfirst }}
+                    </span>
+                {% endif %}
+            </td>
+            <td style="color: var(--text-gray); font-size: 0.85rem;">{{ reg.fecha_procesado|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-gray); padding: 40px 0;">
+                No hay regalías procesadas aún. Elige un período arriba para comenzar.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock content %}

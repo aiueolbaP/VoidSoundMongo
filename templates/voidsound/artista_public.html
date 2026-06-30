@@ -1,0 +1,95 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - {{ artista.nombre }}{% endblock title %}
+
+{% block content %}
+<div class="section-content" style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
+    
+    <!-- Cabecera del Perfil del Artista -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
+        <div>
+            <span style="font-size: 0.85rem; color: var(--spotify-celeste); text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">Artista Verificado</span>
+            <h1 style="font-size: 3rem; font-weight: 800; margin: 5px 0 10px 0; color: #fff;">{{ artista.nombre }}</h1>
+            <p style="color: var(--text-gray); font-size: 1rem; margin: 0;"> País de Origen: <span style="color: #fff; font-weight: 500;">{{ artista.pais }}</span></p>
+        </div>
+        
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <!-- Formulario para Seguir / Dejar de seguir al Artista -->
+            <form method="POST" action="{% url 'artista_public' artista.artista_id %}" style="margin: 0;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="follow">
+                {% if artista.pk in artistas_seguidos %}
+                    <button type="submit" class="btn-spotify-secondary" style="background-color: #1db954; color: #fff; border: none; padding: 12px 28px; border-radius: 30px; font-weight: 700; cursor: pointer; transition: transform 0.2s;">
+                        Siguiendo
+                    </button>
+                {% else %}
+                    <button type="submit" class="btn-spotify-primary" style="background-color: transparent; color: #fff; border: 1px solid #b3b3b3; padding: 12px 28px; border-radius: 30px; font-weight: 700; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#fff'; this.style.transform='scale(1.03)';" onmouseout="this.style.borderColor='#b3b3b3'; this.style.transform='scale(1)';">
+                        Seguir
+                    </button>
+                {% endif %}
+            </form>
+            </div>
+    </div>
+
+    <!-- ÁLBUMES CON SUS CANCIONES -->
+    <div>
+        {% for album in albumes_con_canciones %}
+            <div style="margin-bottom: 50px;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                    <span style="font-size: 2.5rem;">💿</span>
+                    <div>
+                        <h2 style="font-size: 1.6rem; font-weight: 700; color: #fff; margin: 0 0 4px 0;">{{ album.nombre }}</h2>
+                        <p style="color: var(--text-gray); font-size: 0.85rem; margin: 0;">{{ album.fecha_lanzamiento|date:"Y" }}</p>
+                    </div>
+                </div>
+
+                <div class="playlist-grid" >
+                    {% for cancion in album.canciones %}
+                        <div class="playlist-card" style="background-color: #181818; padding: 16px; border-radius: 8px;">
+                            <div style="border-radius: 8px; margin-bottom: 14px; height: 80px; background-color: #121212;">
+                                <iframe
+                                    src="https://open.spotify.com/embed/track/{{ cancion.id }}?utm_source=generator&theme=0"
+                                    width="100%"
+                                    height="80"
+                                    frameBorder="0"
+                                    allowfullscreen=""
+                                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                                    loading="lazy"
+                                    style="border: none; width: 100%; height: 100px;">
+                                </iframe>
+                            </div>
+                            <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0 0 8px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ cancion.nombre }}</h4>
+                            <form method="POST" action="{% url 'index' %}" style="margin: 0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="cancion_id" value="{{ cancion.id }}">
+                                {% if cancion.id in likes %}
+                                    <button type="submit" style="background: none; border: none; padding: 0; cursor: not-allowed;" title="Ya en favoritos" disabled>
+                                        <span style="font-size: 1.8rem; color: #1db954;">⊕</span>
+                                    </button>
+                                {% else %}
+                                    <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;" title="Añadir a favoritos">
+                                        <span style="font-size: 1.8rem; color: #b3b3b3;">⊕</span>
+                                    </button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    {% empty %}
+                        <div style="grid-column: 1 / -1; background: #121212; padding: 30px; border-radius: 8px; text-align: center; color: var(--text-gray);">
+                            <p>No hay canciones registradas en este álbum.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% empty %}
+            <div style="background: #121212; padding: 30px; border-radius: 8px; text-align: center; color: var(--text-gray);">
+                <p>No hay álbumes disponibles para este artista todavía.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<style>
+    .playlist-card:hover { background-color: #242424 !important; }
+</style>
+{% endblock content %}

@@ -1,0 +1,20 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound Finanzas - Eliminar Registro de Pago{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1 style="color: #f15a5a;">⚠️ Eliminar Registro de Pago</h1>
+</div>
+
+<div class="card-spotify" style="border-left: 4px solid #f15a5a; max-width: 600px;">
+    <p style="font-size: 1.1rem; margin-bottom: 25px;">
+        ¿Proceder con la eliminación física del registro? Vas a eliminar definitivamente el comprobante del pago número <strong>#{{ object.pago_id }}</strong> por un valor de <strong style="color: #f15a5a;">${{ object.monto }}</strong>
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn-spotify-primary" style="background-color: #f15a5a; color: #fff;">Confirmar Eliminación</button>
+        <a href="{% url 'pago_list' %}" class="btn-spotify-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock content %}

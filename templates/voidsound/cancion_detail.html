@@ -1,0 +1,21 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - {{ cancion.nombre }}{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Detalles de la Canción</h1>
+    <a href="{% url 'cancion_list' %}" class="btn-spotify-secondary">Volver al listado</a>
+</div>
+
+<div class="card-spotify" style="display: flex; flex-direction: column; gap: 15px;">
+    <h2 style="color: var(--spotify-celeste); font-size: 1.8rem;">{{ cancion.nombre }}</h2>
+    <p style="font-size: 1.1rem;"><strong>Duración:</strong> <span style="color: var(--text-gray);">{{ cancion.duracion }}</span></p>
+    <p style="font-size: 1.1rem;"><strong>Álbum:</strong> <span style="color: var(--text-gray);">{{ cancion.album_nombre }}</span></p>
+    <p style="font-size: 1.1rem;"><strong>Género Musical:</strong> <span style="color: var(--spotify-celeste);">{{ cancion.genero.0 }}</span></p>
+    
+    <div style="margin-top: 15px; display: flex; gap: 15px;">
+        <a href="{% url 'cancion_update' cancion.pk %}" class="btn-spotify-primary" style="background-color: #ffc107; color: #000;">Editar Pista</a>
+    </div>
+</div>
+{% endblock content %}

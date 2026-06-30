@@ -1,0 +1,43 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - Catálogo de Álbumes{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Álbumes</h1>
+    <a href="{% url 'album_create' %}" class="btn-spotify-primary">Agregar Álbum</a>
+</div>
+
+<table class="table-spotify">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Título del Álbum</th>
+            <th>Año de Lanzamiento</th>
+            <th>Artista</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for album in albumes %}
+        <tr>
+            <td>#{{ album.id_album }}</td>
+            <td><strong>{{ album.tituloAlbum }}</strong></td>
+            <td style="color: var(--text-gray);">{{ album.nombreAlbum }}</td>
+            <td style="color: var(--spotify-celeste);">{{ album.artista.nombre }}</td>
+            <td class="action-links">
+                <a href="{% url 'album_detail' album.pk %}" class="view">Ver</a>
+                <a href="{% url 'album_update' album.pk %}" class="edit">Editar</a>
+                <a href="{% url 'album_delete' album.pk %}" class="delete">Eliminar</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-gray); padding: 40px 0;">
+                No hay ningún álbum registrado en el catálogo.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock content %}

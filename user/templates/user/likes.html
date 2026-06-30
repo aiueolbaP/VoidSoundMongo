@@ -1,0 +1,131 @@
+{% extends 'base/base.html' %}
+
+{% block title %}VoidSound - Mis Likes{% endblock title %}
+
+{% block content %}
+<div class="section-content" style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
+    
+    <div style="margin-bottom: 40px;">
+        <h1 style="font-size: 2.2rem; font-weight: 700; margin-bottom: 10px; color: #fff;">Mis Likes</h1>
+        <p style="color: var(--text-gray); font-size: 1rem;">Tus canciones favoritas guardadas en VoidSound</p>
+    </div>
+
+    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; color: #fff;">Canciones Favoritas</h2>
+
+    <div class="playlist-grid">
+        {% for cancion in canciones %}
+            <div class="playlist-card">
+                
+                <div style="border-radius: 8px; margin-bottom: 14px; background-color: #121212; display: flex; align-items: center; justify-content: center; height: 80px;">
+                    <audio id="audio-{{ cancion.id }}" src="{{ cancion.preview_url }}" preload="none"></audio>
+                    <button
+                        onclick="togglePlay('{{ cancion.id }}')"
+                        id="btn-{{ cancion.id }}"
+                        data-cancion-id="{{ cancion.id }}"
+                        style="background: #00d2ff; border: none; border-radius: 50%; width: 48px; height: 48px; cursor: pointer; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; color: white;"
+                        title="Reproducir preview">
+                        ▶
+                    </button>
+                </div>
+
+                <h4>{{ cancion.nombre }}</h4>
+
+                <p>
+                    <a href="{% url 'artista_public' cancion.artista.artista_id %}" style="color: var(--text-gray); text-decoration: none;">
+                        {{ cancion.artista.nombre }}
+                    </a>
+                </p>
+
+                <form method="POST" action="{% url 'likes' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="cancion_id" value="{{ cancion.id }}">
+                    <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;" title="Quitar de favoritos">
+                        <span style="font-size: 2rem; color: #f15a5a;">⊖</span>
+                    </button>
+                </form>
+
+                <form id="form-repro-{{ cancion.id }}" method="POST" action="{% url 'index' %}" style="display:none;">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="reproduccion">
+                    <input type="hidden" name="cancion_id" value="{{ cancion.id }}">
+                </form>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1 / -1; background: #121212; padding: 40px; border-radius: 8px; text-align: center; color: var(--text-gray);">
+                <p style="font-size: 1.1rem; margin-bottom: 15px;">Aún no has marcado ninguna canción con "Me gusta".</p>
+                <a href="{% url 'index' %}" style="display: inline-block; background-color: #1db954; color: #fff; text-decoration: none; padding: 10px 24px; font-size: 0.9rem; font-weight: 700; border-radius: 30px; transition: transform 0.2s, background-color 0.2s;">
+                    Explorar canciones
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+let audioActual = null;
+let btnActual = null;
+let reproduccionRegistrada = {};
+
+function togglePlay(cancionId) {
+    const audio = document.getElementById('audio-' + cancionId);
+    const btn = document.getElementById('btn-' + cancionId);
+
+    // Pausar el que estaba sonando para que no se traslapen
+    if (audioActual && audioActual !== audio) {
+        audioActual.pause();
+        audioActual.currentTime = 0;
+        btnActual.textContent = '▶';
+    }
+
+    if (audio.paused) {
+        // Ejecutamos play capturando la promesa para evitar bloqueos de autoplay
+        audio.play()
+        .then(() => {
+            btn.textContent = '⏸';
+            audioActual = audio;
+            btnActual = btn;
+
+            // Registrar reproducción usando fetch (sin recargar la página)
+            if (!reproduccionRegistrada[cancionId]) {
+                reproduccionRegistrada[cancionId] = true;
+
+                const form = document.getElementById('form-repro-' + cancionId);
+                const formData = new FormData(form);
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        console.error("Hubo un problema registrando la reproducción en el servidor.");
+                    } else {
+                        console.log("Reproducción guardada en HistorialReproducciones.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al intentar registrar la reproducción:", error);
+                });
+            }
+        })
+        .catch(error => {
+            console.error("Error al reproducir el elemento de audio:", error);
+            const audioSource = audio.src;
+            console.log("Intentando reproducir la URL:", audioSource);
+            alert("No se pudo reproducir esta canción. Revisa la consola (F12) para ver si el enlace de Deezer expiró.");
+        });
+    } else {
+        audio.pause();
+        btn.textContent = '▶';
+    }
+}
+</script>
+
+<style>
+    .playlist-card:hover { background-color: #282828 !important; }
+    .playlist-card a:hover { text-decoration: none; }
+</style>
+{% endblock content %}
